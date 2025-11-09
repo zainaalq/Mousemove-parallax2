@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parallax – Night Sky</title>
+
+<style>
+/* ========= RESET ========= */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    height: 200vh;
+    overflow-x: hidden;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at 60% 5%, #1b335a 0%, #05132e 70%);
+}
+
+/* ========= HIIREN INFO ========= */
+#mouse-info {
+    position: fixed;
+    right: 20px;
+    top: 20px;
+    padding: 12px 18px;
+    background: rgba(0,0,0,0.45);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 14px;
+    z-index: 999;
+    backdrop-filter: blur(6px);
+}
+
+#parallax {
+    height: 100vh;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.layer {
+    position: absolute;
+    width: 120vw;
+    height: 120vh;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background-repeat: no-repeat;
+    background-size: cover; 
+    pointer-events: none;
+    will-change: transform;
+    transition: transform 0.15s ease-out;
+}
+
+
+.layer-bg {
+    background: radial-gradient(circle at 60% 5%, #122445 0%, #05132e 80%);
+}
+
+
+.layer-clouds {
+    background-image: url("img/pilvet.png");
+    z-index: 3;
+}
+
+
+.layer-mountains {
+    background-image: url("img/mountain.png");
+    z-index: 4;
+}
+
+
+.layer-trees {
+    background-image: url("img/forest_transparent.png");
+    z-index: 5;
+}
+
+
+.layer-santa {
+    background-image: url("img/joulupukki.png");
+    height: 60vh;
+    width: 100vw;
+    background-size: contain;
+    background-position: center right;
+    z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<div id="mouse-info">client: x 0, y 0<br>keskeltä: x 0, y 0</div>
+
+<div id="parallax">
+    <div class="layer layer-bg" data-speed="1"></div>
+    <div class="layer layer-clouds" data-speed="8"></div>
+    <div class="layer layer-mountains" data-speed="16"></div>
+    <div class="layer layer-trees" data-speed="30"></div>
+    <div class="layer layer-santa" data-speed="45"></div>
+</div>
+
+<script>
+
+
+document.addEventListener("mousemove", (e) => {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+
+    document.getElementById("mouse-info").innerHTML =
+        `client: x ${e.clientX}, y ${e.clientY}<br>keskeltä: x ${e.clientX - cx}, y ${e.clientY - cy}`;
+
+    document.querySelectorAll(".layer").forEach(layer => {
+        const speed = layer.dataset.speed;
+        layer.dataset.mousex = (cx - e.clientX) * (speed / 100);
+        layer.dataset.mousey = (cy - e.clientY) * (speed / 100);
+        updateTransform(layer);
+    });
+});
+
+window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+
+    document.querySelectorAll(".layer").forEach(layer => {
+        const speed = layer.dataset.speed;
+        layer.dataset.scrolly = y * (speed / 100);
+        updateTransform(layer);
+    });
+});
+
+
+function updateTransform(layer) {
+    const mx = layer.dataset.mousex || 0;
+    const my = layer.dataset.mousey || 0;
+    const sy = layer.dataset.scrolly || 0;
+
+    layer.style.transform =
+        `translate(calc(-50% + ${mx}px), calc(-50% + ${my}px)) translateY(${sy}px)`;
+}
+</script>
+
+</body>
+</html>
